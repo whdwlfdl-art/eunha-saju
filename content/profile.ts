@@ -129,6 +129,10 @@ export type ReadingProfile = SajuKeys & {
   modality: Modality;
 };
 
+export function tenGodFromStem(dayStemIndex: number, otherStemIndex: number): TenGod {
+  return tenGodOf(dayStemIndex, STEM_ELEMENTS[otherStemIndex], YANG_STEM[otherStemIndex]);
+}
+
 function tenGodOf(
   dayStemIndex: number,
   otherElement: ElementCode,

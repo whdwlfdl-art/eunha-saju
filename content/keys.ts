@@ -35,6 +35,19 @@ function daysSinceEpoch(y: number, m: number, d: number): number {
   return Math.floor((utc - EPOCH) / 86_400_000);
 }
 
+/** Same 일진 table as deriveSajuKeys. Not a professional 만세력. */
+export function dayPillarIndex(
+  year: number,
+  month: number,
+  day: number,
+): { stemIndex: number; branchIndex: number } {
+  const dayIndex = daysSinceEpoch(year, month, day);
+  return {
+    stemIndex: ((dayIndex % 10) + 10) % 10,
+    branchIndex: ((dayIndex + 10) % 12 + 12) % 12,
+  };
+}
+
 /**
  * 시진: 23–01 자, 01–03 축, … (짝수 시각 경계, 전통 근사).
  * hour 23 → 자(0); 0 → 자; 1–2 → 축, etc.

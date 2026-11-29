@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import {
@@ -16,11 +16,17 @@ import {
   TextButton,
   Title,
 } from '@/components/ui';
+import { PeriodPanel } from '@/components/PeriodPanel';
 import { loadDetailReading, type DetailReading, type Gender } from '@/content';
+import { composePeriodSet, type PeriodFortune } from '@/content/periodFortune';
 import { Brand } from '@/constants/Colors';
 import { Copy } from '@/constants/Copy';
+import { Font } from '@/constants/Typography';
 import { openPrivacyPolicy } from '@/constants/Legal';
 import { showDevMockChrome, useDetailPurchase } from '@/lib/iap';
+import { saveBirth } from '@/lib/savedBirth';
+
+type FortuneTab = 'report' | 'week' | 'month' | 'year';
 
 function parseGender(raw?: string): Gender {
   if (raw === 'male' || raw === 'other' || raw === 'female') return raw;
@@ -64,9 +70,11 @@ export default function ReadingScreen() {
     params.gender ?? '',
     params.name ?? '',
   ].join('|');
+  const [tab, setTab] = useState<FortuneTab>('report');
   const [loaded, setLoaded] = useState<{
     key: string;
     reading: DetailReading;
+    periods: { week: PeriodFortune; month: PeriodFortune; year: PeriodFortune };
   } | null>(null);
 
   useEffect(() => {
@@ -79,8 +87,15 @@ export default function ReadingScreen() {
       name: params.name ?? '',
     };
 
+    void saveBirth(birth);
     loadDetailReading({ birth }).then((result) => {
-      if (!cancelled) setLoaded({ key: birthKey, reading: result });
+      if (!cancelled) {
+        setLoaded({
+          key: birthKey,
+          reading: result,
+          periods: composePeriodSet(birth),
+        });
+      }
     });
 
     return () => {
@@ -143,7 +158,29 @@ export default function ReadingScreen() {
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}>
             <Title>{unlocked ? Copy.fortuneUnlockedHeader : Copy.fortuneHeader}</Title>
-            <FadeIn style={styles.stack}>
+            <View style={styles.tabs}>
+              {(
+                [
+                  ['report', Copy.tabReport],
+                  ['week', Copy.tabWeek],
+                  ['month', Copy.tabMonth],
+                  ['year', Copy.tabYear],
+                ] as const
+              ).map(([id, label]) => {
+                const on = tab === id;
+                return (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setTab(id)}
+                    style={[styles.tab, on && styles.tabOn]}>
+                    <Text style={[styles.tabText, on && styles.tabTextOn]}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <FadeIn key={tab} style={styles.stack}>
               <Muted>{reading.teaser.chip}</Muted>
               <KeyMeta
                 items={
@@ -152,15 +189,20 @@ export default function ReadingScreen() {
                     : [{ label: '별자리', value: reading.teaser.chip }]
                 }
               />
-              <ResultBlock body={reading.teaser.hook} />
-              {unlocked
+              {tab === 'report' ? <ResultBlock body={reading.teaser.hook} /> : null}
+              {tab !== 'report' && loaded ? (
+                <PeriodPanel fortune={loaded.periods[tab]} unlocked={unlocked} />
+              ) : null}
+              {tab === 'report' && unlocked
                 ? reading.sections.map((section, index) => (
                     <View key={section.id} style={styles.section}>
                       {index > 0 ? <View style={styles.hairline} /> : null}
                       <ResultBlock title={section.title} body={section.body} />
                     </View>
                   ))
-                : reading.sections.map((section, index) => (
+                : null}
+              {tab === 'report' && !unlocked
+                ? reading.sections.map((section, index) => (
                     <View key={section.id}>
                       <SectionCliff
                         title={section.title}
@@ -179,7 +221,8 @@ export default function ReadingScreen() {
                         </View>
                       ) : null}
                     </View>
-                  ))}
+                  ))
+                : null}
               {unlocked ? <Muted>{Copy.detailDisclaimer}</Muted> : payBlock}
               {unlocked ? (
                 <>
@@ -225,6 +268,30 @@ const styles = StyleSheet.create({
     marginTop: 48,
     alignItems: 'center',
     gap: 14,
+  },
+  tabs: {
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 4,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  tabOn: {
+    borderBottomColor: Brand.amber,
+  },
+  tabText: {
+    fontFamily: Font.sansMedium,
+    fontSize: 14,
+    color: Brand.inkMuted,
+  },
+  tabTextOn: {
+    fontFamily: Font.sansSemi,
+    color: Brand.ink,
   },
   stack: {
     marginTop: 8,

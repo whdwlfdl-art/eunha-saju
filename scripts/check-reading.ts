@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 
 import { moonEclipticLongitude, sunSignFromMonthDay } from '@/content/astro';
 import { analyzeName, ELEMENT_CHO } from '@/content/nameOhang';
+import { monthPillar, yearPillar } from '@/content/period';
+import {
+  composePeriodFortune,
+  periodVariantSummary,
+} from '@/content/periodFortune';
 import { buildReadingProfile } from '@/content/profile';
 import {
   composeDetailReading,
@@ -144,6 +149,43 @@ assert.equal(names.lead.includes('가온') || names.lead.includes('서윤'), fal
 assert.ok(names.body.includes('조심할 초성'));
 assert.notEqual(names.body, namesBare.body);
 assert.equal(namesBare.lead.includes('김서연'), false);
+
+assert.equal(yearPillar(2026).label, '병오');
+assert.equal(yearPillar(2027).label, '정미');
+assert.equal(monthPillar(2026, 11).label, '기해');
+
+const periodBirth: BirthInput = {
+  date: '1993-05-14',
+  time: '14:30',
+  timeUnknown: false,
+  gender: 'female',
+  name: '김서연',
+};
+const weekNow = composePeriodFortune(periodBirth, 'week', new Date(2026, 10, 29));
+const weekNext = composePeriodFortune(periodBirth, 'week', new Date(2026, 11, 7));
+const yearNow = composePeriodFortune(periodBirth, 'year', new Date(2026, 10, 29));
+const yearNext = composePeriodFortune(periodBirth, 'year', new Date(2027, 0, 10));
+const otherPerson = composePeriodFortune(
+  { ...periodBirth, date: '1988-08-02', gender: 'male' },
+  'week',
+  new Date(2026, 10, 29),
+);
+assert.equal(yearNow.pillarLabel, '병오');
+assert.equal(yearNext.pillarLabel, '정미');
+assert.notEqual(
+  weekNow.slices.map((slice) => slice.body).join('\n'),
+  weekNext.slices.map((slice) => slice.body).join('\n'),
+);
+assert.notEqual(yearNow.rangeLabel, yearNext.rangeLabel);
+assert.notEqual(
+  weekNow.slices.map((slice) => slice.body).join('\n'),
+  otherPerson.slices.map((slice) => slice.body).join('\n'),
+);
+assert.ok(weekNow.slices.every((slice) => slice.lead && slice.cliffhanger.endsWith('…')));
+assert.equal(weekNow.slices.some((slice) => slice.lead.includes('★')), false);
+assert.ok(weekNow.slices.find((slice) => slice.id === 'luck')?.lead.includes('색'));
+assert.ok(periodVariantSummary().handwrittenFragments > 100);
+assert.ok(weekNow.rangeLabel.includes('주'));
 
 console.log(
   JSON.stringify(

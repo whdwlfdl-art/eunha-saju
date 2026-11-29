@@ -7,6 +7,11 @@ export const Copy = {
   tagline: '밤하늘처럼 맑게, 오늘의 흐름을 편하게 읽어요.',
   homeCtaFortune: '무료로 연애 결 보기',
   homeCtaSaju: '상세 리포트 보기',
+  homeContinue: '이번 주 운세 이어보기',
+  tabReport: '사주',
+  tabWeek: '주간',
+  tabMonth: '월간',
+  tabYear: '연간',
 
   birthTitle: '생년월일을 알려주세요',
   birthHint: '태어난 시간을 모르면 ‘모름’으로 두세요',
