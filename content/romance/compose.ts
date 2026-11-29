@@ -319,7 +319,7 @@ export function composeDetailReading(birth: BirthInput, asOf: Date = new Date())
       { label: '일지', value: profile.dayBranch },
       { label: '십신', value: profile.tenGod },
       { label: '별자리', value: profile.sun.name },
-      { label: '원소', value: `${ELEMENT_KR[profile.stemElement]} · ${profile.astroElement}` },
+      { label: '원소', value: `${ELEMENT_KR[profile.stemElement]}/${profile.astroElement}` },
       { label: '도화', value: profile.peachHits.length ? '있음' : '없음' },
       { label: '홍염', value: profile.hongyeomHits.length ? '있음' : '없음' },
       { label: '달', value: profile.moon?.name ?? '모름' },

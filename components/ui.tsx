@@ -280,22 +280,21 @@ export function AdSlotPlaceholder() {
   );
 }
 
-/** Quiet key meta — text row instead of pill chips. */
+/** Quiet key meta. Each pair stays together when the row wraps. */
 export function KeyMeta({
   items,
 }: {
   items: { label: string; value: string }[];
 }) {
   return (
-    <Text style={styles.keyMeta}>
-      {items.map((item, i) => (
-        <Text key={item.label}>
-          {i > 0 ? '  ·  ' : ''}
+    <View style={styles.keyMetaRow}>
+      {items.map((item) => (
+        <Text key={item.label} style={styles.keyMetaItem}>
           <Text style={styles.keyMetaLabel}>{item.label} </Text>
           <Text style={styles.keyMetaValue}>{item.value}</Text>
         </Text>
       ))}
-    </Text>
+    </View>
   );
 }
 
@@ -477,10 +476,16 @@ const styles = StyleSheet.create({
     color: Brand.inkMuted,
     fontSize: 13,
   },
-  keyMeta: {
+  keyMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 14,
+    rowGap: 6,
+  },
+  keyMetaItem: {
     fontFamily: Font.sans,
     fontSize: 13,
-    lineHeight: 22,
+    lineHeight: 20,
     color: Brand.inkMuted,
   },
   keyMetaLabel: {
