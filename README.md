@@ -52,10 +52,10 @@ npx expo export --platform web
 |-------|--------|
 | `/` | Home — brand hero + CTAs |
 | `/birth` | Birth date · time · gender |
-| `/fortune` | Free daily fortune (template) + AdMob placeholder |
-| `/detail` | Paid detail CTA — **expo-iap** purchase / restore / unlock + result shell |
+| `/fortune` | Free teaser (사주 × 별자리) + locked chapters + purchase / restore |
+| `/detail` | Same result screen — full report after unlock |
 
-**Tap path for design review:** 홈 → 오늘의 운세 보기 → 생년월일 입력 → 운세 보기 → (광고 자리) → 내 사주 자세히 → ₩6,900 결제하기 (mock unlocks locally) / 구매 복원.
+**Tap path for design review:** 홈 → 무료로 연애 결 보기 → 생년월일 입력 → 결과 보기 → 티저·잠긴 장 → 스토어 가격(없으면 1,100원)에 전체 리포트 열기 (mock unlocks locally) / 구매 복원.
 
 ## Content module (`content/`)
 
@@ -85,7 +85,7 @@ This app uses a **reasonable Korean 사주-inspired mapping** for MVP demos. It 
 4. **오행** — from 일간 only (갑을木 … 임계水).
 5. **문장 선택** — `profileKey` / `dailyKey` hashed into template pools (same birth + day → same copy).
 
-Templates are modern-casual Korean; free daily stays short; paid sections cover 성격·총운·재물·연애·올해 흐름.
+Free result is a short romance teaser (태양 별자리 + 일간, one hook paragraph, two open chapters). Paid chapters are a combinatorial 사주 × 별자리 report: fragments are keyed by 일간, 일지, 십신, 오행, 도화·홍염, 시주, and sun sign / element / modality. Moon sign is added only when birth time is known (Asia/Seoul approximation). Rising sign is omitted because birth place is not collected. Same birth inputs always produce the same copy.
 
 ## In-app purchase (IAP)
 
@@ -94,7 +94,7 @@ Templates are modern-casual Korean; free daily stays short; paid sections cover 
 | Library | `expo-iap` (Expo SDK 58, OpenIAP) |
 | Product ID | `com.eunha.saju.detail.report` |
 | Type | **Non-consumable** (Apple) / one-time non-consumable (Google Play) |
-| UI price | **₩6,900** |
+| UI price | Store `displayPrice` (fallback **1,100원** until the catalog loads) |
 | AdMob | **Not added** — fortune screen keeps a placeholder slot only |
 
 **Why non-consumable:** one payment permanently unlocks the detailed saju report for that store account; Restore Purchases can re-grant after reinstall. Not a subscription and not a consumable coin pack.
@@ -120,7 +120,7 @@ EXPO_PUBLIC_IAP_MOCK=1 npx expo start
 
 1. 번들 ID / 패키지명 확인: `com.eunhasaju.app` (`app.json`)
 2. 상품 ID를 **정확히** `com.eunha.saju.detail.report` 로 생성
-3. 가격 **₩6,900** (KRW) 설정
+3. 가격 **1,100원** (KRW) 설정. 앱은 스토어가 내려주는 현지 가격을 보여주고, 상품 정보를 못 받으면 `1,100원`으로 대체한다.
 4. 타입: **Non-Consumable** (Apple) / **일회성·비소모성(Managed / one-time)** (Google) — 구독·소모성 아님
 5. 계정·계약·세금·은행 정보 승인 완료 후 샌드박스 테스트
 
@@ -129,7 +129,7 @@ EXPO_PUBLIC_IAP_MOCK=1 npx expo start
 1. [App Store Connect](https://appstoreconnect.apple.com) → 내 앱 → 은하사주 (또는 앱 생성)
 2. **수익화 → 앱 내 구입** → 비소모성(Non-Consumable) 추가
 3. Product ID: `com.eunha.saju.detail.report`
-4. 가격: ₩6,900 티어 선택, 심사 메타·스크린샷 준비
+4. 가격: 1,100원(KRW) 티어 선택, 심사 메타·스크린샷 준비
 5. Sandbox 테스터 계정 추가 → 실기기 + development build로 결제 테스트
 
 **Google Play Console — 요약**
@@ -137,12 +137,12 @@ EXPO_PUBLIC_IAP_MOCK=1 npx expo start
 1. [Play Console](https://play.google.com/console) → 앱 생성/선택 (`com.eunhasaju.app`)
 2. **수익 창출 → 제품 → 인앱 상품** → 상품 만들기
 3. Product ID: `com.eunha.saju.detail.report` (소모성 아님)
-4. 가격: KRW 6,900, 활성(Active)
+4. 가격: KRW 1,100, 활성(Active)
 5. 내부 테스트 트랙에 빌드 업로드 + 라이선스 테스터 추가 후 실기기 테스트
 
 **계정이 준비되면 팀에 이렇게 알려 주세요**
 
-> Apple Developer / Play Console 가입·유료 멤버십·세금·계약 완료했어. 상품 ID `com.eunha.saju.detail.report` (₩6,900, non-consumable) 콘솔에 만들었고, 샌드박스/라이선스 테스터도 추가했어. development build로 실기기 IAP 테스트 진행해 줘.
+> Apple Developer / Play Console 가입·유료 멤버십·세금·계약 완료했어. 상품 ID `com.eunha.saju.detail.report` (1,100원, non-consumable) 콘솔에 만들었고, 샌드박스/라이선스 테스터도 추가했어. development build로 실기기 IAP 테스트 진행해 줘.
 
 Monetization sequence: **IAP now → AdMob later** (광고 SDK는 IAP 샌드박스가 통과한 뒤에).
 

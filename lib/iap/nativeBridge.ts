@@ -22,6 +22,11 @@ export async function nativeRestoreDetailReport(): Promise<boolean> {
   return false;
 }
 
+/** Web has no store catalog. Callers fall back to the KRW label. */
+export async function nativeFetchDetailPrice(): Promise<string | null> {
+  return null;
+}
+
 export function isUserCancelledError(error: unknown): boolean {
   return detectCancel(error);
 }

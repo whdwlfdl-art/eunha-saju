@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -14,6 +14,7 @@ import { isValidBirthDate, isValidBirthTime, type Gender } from '@/content';
 import { Brand } from '@/constants/Colors';
 import { Copy } from '@/constants/Copy';
 import { Font } from '@/constants/Typography';
+import { loadSavedBirth, saveBirth } from '@/lib/savedBirth';
 
 /** Birth input — date / time / gender → fortune (or detail intent). */
 export default function BirthScreen() {
@@ -22,7 +23,23 @@ export default function BirthScreen() {
   const [time, setTime] = useState('');
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [gender, setGender] = useState<Gender>('female');
+  const [name, setName] = useState('');
   const [touched, setTouched] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadSavedBirth().then((saved) => {
+      if (cancelled || !saved) return;
+      setDate(saved.date);
+      setTime(saved.time);
+      setTimeUnknown(saved.timeUnknown);
+      setGender(saved.gender);
+      setName(saved.name ?? '');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const forDetail = intent === 'detail';
   const dateOk = isValidBirthDate(date);
@@ -45,8 +62,17 @@ export default function BirthScreen() {
       time: timeUnknown ? '' : time,
       timeUnknown: timeUnknown ? '1' : '0',
       gender,
+      name: name.trim(),
       intent: forDetail ? 'detail' : 'fortune',
     };
+
+    void saveBirth({
+      date,
+      time: timeUnknown ? '' : time,
+      timeUnknown,
+      gender,
+      name: name.trim(),
+    });
 
     if (forDetail) {
       router.push({ pathname: '/detail', params });
@@ -94,6 +120,18 @@ export default function BirthScreen() {
             <View style={[styles.checkbox, timeUnknown && styles.checkboxOn]} />
             <Body>{Copy.birthTimeUnknown}</Body>
           </Pressable>
+        </View>
+
+        <View style={styles.block}>
+          <Text style={styles.label}>{Copy.birthNameLabel}</Text>
+          <Field
+            placeholder={Copy.birthNamePlaceholder}
+            value={name}
+            onChangeText={setName}
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+          <Muted>{Copy.birthNameHint}</Muted>
         </View>
 
         <View style={styles.block}>

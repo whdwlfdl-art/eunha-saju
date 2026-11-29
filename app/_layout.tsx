@@ -47,7 +47,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: Brand.paper },
+          headerStyle: { backgroundColor: '#F6ECFA' },
           headerTintColor: Brand.ink,
           headerTitleStyle: {
             fontFamily: Font.sansSemi,
@@ -63,11 +63,11 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="fortune"
-          options={{ title: '오늘의 운세', headerBackTitle: '입력' }}
+          options={{ title: '나의 결', headerBackTitle: '입력' }}
         />
         <Stack.Screen
           name="detail"
-          options={{ title: '상세 사주', headerBackTitle: '뒤로' }}
+          options={{ title: '상세 리포트', headerBackTitle: '뒤로' }}
         />
         <Stack.Screen name="+not-found" />
       </Stack>

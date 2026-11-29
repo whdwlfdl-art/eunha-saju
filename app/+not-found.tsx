@@ -1,6 +1,7 @@
 import { Link, Stack } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { Screen } from '@/components/ui';
 import { Brand } from '@/constants/Colors';
 import { Copy } from '@/constants/Copy';
 import { Font } from '@/constants/Typography';
@@ -9,12 +10,12 @@ export default function NotFoundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: '없네요' }} />
-      <View style={styles.container}>
+      <Screen style={styles.container}>
         <Text style={styles.title}>{Copy.notFoundTitle}</Text>
         <Link href="/" style={styles.link}>
           <Text style={styles.linkText}>{Copy.notFoundLink}</Text>
         </Link>
-      </View>
+      </Screen>
     </>
   );
 }
@@ -25,10 +26,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 28,
-    backgroundColor: Brand.paper,
+    backgroundColor: 'transparent',
   },
   title: {
-    fontFamily: Font.displaySemi,
+    fontFamily: Font.sansBold,
     fontSize: 22,
     color: Brand.ink,
     lineHeight: 30,

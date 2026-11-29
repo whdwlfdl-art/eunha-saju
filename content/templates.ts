@@ -1,7 +1,6 @@
 /**
- * Modern-casual template pools for free daily + paid detail.
- * Tone: short, soft, no fear/hype — 은하사주 brand brief.
- * Length: mobile-card friendly (headline 1줄, body 2–3문장, tip 1줄).
+ * Daily fortune pools stay short and soft.
+ * Paid romance copy lives in content/romance (사주 × 별자리 fragments).
  */
 
 /** 오행별 짧은 결 — daily tip / detail 톤에 살짝만 섞음 */

@@ -1,4 +1,7 @@
-import { DETAIL_REPORT_PRODUCT_ID } from '@/constants/Iap';
+import {
+  DETAIL_REPORT_PRICE_FALLBACK,
+  DETAIL_REPORT_PRODUCT_ID,
+} from '@/constants/Iap';
 
 import {
   grantDetailReportEntitlement,
@@ -7,6 +10,7 @@ import {
 import { shouldUseMockIap } from './mode';
 import {
   isUserCancelledError,
+  nativeFetchDetailPrice,
   nativeIsAvailable,
   nativePurchaseDetailReport,
   nativeRestoreDetailReport,
@@ -81,6 +85,22 @@ export async function restoreDetailReport(): Promise<RestoreOutcome> {
 
 export async function loadDetailUnlockState(): Promise<boolean> {
   return isDetailReportUnlocked();
+}
+
+/**
+ * Store localized price (`displayPrice`, else legacy `localizedPrice`).
+ * Falls back to 1,100원 on web, mock mode, or before the catalog returns.
+ */
+export async function loadDetailPriceLabel(): Promise<string> {
+  if (shouldUseMockIap()) return DETAIL_REPORT_PRICE_FALLBACK;
+  try {
+    const available = await nativeIsAvailable();
+    if (!available) return DETAIL_REPORT_PRICE_FALLBACK;
+    const price = await nativeFetchDetailPrice();
+    return price?.trim() || DETAIL_REPORT_PRICE_FALLBACK;
+  } catch {
+    return DETAIL_REPORT_PRICE_FALLBACK;
+  }
 }
 
 function errorMessage(error: unknown, fallback: string): string {

@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DreamSkyBits, HeartLock, MiniIcon, type IconName } from '@/components/decor';
 import { Brand } from '@/constants/Colors';
 import { Copy } from '@/constants/Copy';
 import { Font } from '@/constants/Typography';
@@ -59,13 +60,13 @@ export function Screen({
   return (
     <View style={[styles.root, style]} {...props}>
       <LinearGradient
-        colors={[Brand.paper, '#eef1f4', Brand.paperDeep]}
-        locations={[0, 0.42, 1]}
+        colors={['#F7ECFF', '#FDE8F3', '#E8E4FF']}
+        locations={[0, 0.48, 1]}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 0.9, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      <View pointerEvents="none" style={styles.skyWash} />
+      <DreamSkyBits />
       {inner}
     </View>
   );
@@ -125,14 +126,85 @@ export function SectionLabel({ children }: { children: string }) {
 export function ResultBlock({
   title,
   body,
+  icon,
 }: {
   title?: string;
   body: string;
+  icon?: IconName;
+}) {
+  const blocks = body
+    .split(/\n\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  return (
+    <View style={styles.card}>
+      {title ? (
+        <View style={styles.cardHead}>
+          {icon ? <MiniIcon name={icon} /> : null}
+          <Text style={styles.resultTitle}>{title}</Text>
+        </View>
+      ) : null}
+      {blocks.map((block, index) => {
+        const heading = /^##\s+(.+)$/.exec(block);
+        if (heading) {
+          return (
+            <Text key={`${heading[1]}-${index}`} style={styles.resultSubhead}>
+              {heading[1]}
+            </Text>
+          );
+        }
+        return (
+          <Text key={index} style={styles.resultBody}>
+            {block}
+          </Text>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Chapter opening, then a cliffhanger and a faded lock. */
+export function SectionCliff({
+  title,
+  lead,
+  cliffhanger,
+  icon,
+}: {
+  title: string;
+  lead: string;
+  cliffhanger: string;
+  icon?: IconName;
 }) {
   return (
-    <View style={styles.resultBlock}>
-      {title ? <Text style={styles.resultTitle}>{title}</Text> : null}
-      <Text style={styles.resultBody}>{body}</Text>
+    <View style={styles.card}>
+      <View style={styles.cardHead}>
+        {icon ? <MiniIcon name={icon} /> : null}
+        <Text style={styles.resultTitle}>{title}</Text>
+      </View>
+      <Text style={styles.resultBody}>{lead}</Text>
+      <Text style={styles.cliffLine}>{cliffhanger}</Text>
+      <View style={styles.fadeLock} accessibilityLabel={`${title} 나머지 잠김`}>
+        <HeartLock />
+        <Text style={styles.lockLabel}>{Copy.fortuneLockBadge}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** Redacted chapter card — title visible, body visibly locked. */
+export function LockedCard({ title }: { title: string }) {
+  return (
+    <View style={styles.lockedCard} accessibilityLabel={`${title}, 잠김`}>
+      <Text style={styles.lockedTitle}>{title}</Text>
+      <View style={styles.lockedBody}>
+        <View style={styles.ghost} />
+        <View style={[styles.ghost, styles.ghostMid]} />
+        <View style={[styles.ghost, styles.ghostShort]} />
+        <View style={styles.lockScrim}>
+          <Text style={styles.lockLabel}>{Copy.fortuneLockBadge}</Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -152,11 +224,17 @@ export function PrimaryButton({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.primaryBtn,
+        styles.primaryShell,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
-      <Text style={styles.primaryBtnText}>{label}</Text>
+      <LinearGradient
+        colors={['#C56B8A', '#A85BB8', '#6A4BC4']}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.primaryBtn}>
+        <Text style={styles.primaryBtnText}>{label}</Text>
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -210,7 +288,7 @@ export function TextButton({
   );
 }
 
-/** ₩6,900 price hierarchy — amount first, quiet caption under. */
+/** Price hierarchy — store amount first, quiet caption under. */
 export function PriceHighlight({
   amount,
   caption,
@@ -244,22 +322,23 @@ export function AdSlotPlaceholder() {
   );
 }
 
-/** Quiet key meta — text row instead of pill chips. */
+/** Quiet key meta. Each pair stays together when the row wraps. */
 export function KeyMeta({
   items,
 }: {
   items: { label: string; value: string }[];
 }) {
   return (
-    <Text style={styles.keyMeta}>
-      {items.map((item, i) => (
-        <Text key={item.label}>
-          {i > 0 ? '  ·  ' : ''}
-          <Text style={styles.keyMetaLabel}>{item.label} </Text>
-          <Text style={styles.keyMetaValue}>{item.value}</Text>
-        </Text>
+    <View style={styles.keyMetaRow}>
+      {items.map((item) => (
+        <View key={item.label} style={styles.pill}>
+          <Text style={styles.keyMetaItem}>
+            <Text style={styles.keyMetaLabel}>{item.label} </Text>
+            <Text style={styles.keyMetaValue}>{item.value}</Text>
+          </Text>
+        </View>
       ))}
-    </Text>
+    </View>
   );
 }
 
@@ -281,24 +360,15 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
   },
-  skyWash: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 200,
-    backgroundColor: Brand.sky,
-    opacity: 0.05,
-  },
   brandBlock: {
     marginBottom: 16,
   },
   brand: {
-    fontFamily: Font.display,
-    fontSize: 44,
+    fontFamily: Font.sansBold,
+    fontSize: 42,
     color: Brand.ink,
-    letterSpacing: -1.2,
-    lineHeight: 54,
+    letterSpacing: -0.6,
+    lineHeight: 52,
   },
   brandEn: {
     marginTop: 6,
@@ -308,10 +378,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   title: {
-    fontFamily: Font.displaySemi,
-    fontSize: 24,
+    fontFamily: Font.sansBold,
+    fontSize: 28,
     color: Brand.ink,
-    lineHeight: 34,
+    lineHeight: 38,
     marginBottom: 12,
   },
   body: {
@@ -333,15 +403,38 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     marginBottom: 10,
   },
-  resultBlock: {
-    paddingVertical: 2,
+  card: {
+    backgroundColor: Brand.card,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     gap: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.95)',
+    shadowColor: '#7A5EA8',
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   resultTitle: {
     fontFamily: Font.sansSemi,
     fontSize: 16,
     color: Brand.sky,
     lineHeight: 24,
+    flexShrink: 1,
+  },
+  resultSubhead: {
+    fontFamily: Font.sansSemi,
+    fontSize: 15,
+    color: Brand.ink,
+    lineHeight: 22,
+    marginTop: 6,
   },
   resultBody: {
     fontFamily: Font.sans,
@@ -349,11 +442,18 @@ const styles = StyleSheet.create({
     color: Brand.ink,
     lineHeight: 28,
   },
+  primaryShell: {
+    borderRadius: 28,
+    shadowColor: '#6A4BC4',
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
   primaryBtn: {
-    backgroundColor: Brand.amber,
     paddingVertical: 17,
     paddingHorizontal: 22,
-    borderRadius: 10,
+    borderRadius: 28,
     alignItems: 'center',
   },
   primaryBtnText: {
@@ -364,10 +464,10 @@ const styles = StyleSheet.create({
   secondaryBtn: {
     borderWidth: 1,
     borderColor: Brand.line,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255,255,255,0.88)',
     paddingVertical: 16,
     paddingHorizontal: 22,
-    borderRadius: 10,
+    borderRadius: 28,
     alignItems: 'center',
   },
   secondaryBtnText: {
@@ -390,7 +490,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   priceAmount: {
-    fontFamily: Font.display,
+    fontFamily: Font.sansBold,
     fontSize: 36,
     color: Brand.ink,
     letterSpacing: -0.8,
@@ -413,7 +513,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Brand.line,
     backgroundColor: Brand.white,
-    borderRadius: 10,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontFamily: Font.sans,
@@ -434,10 +534,21 @@ const styles = StyleSheet.create({
     color: Brand.inkMuted,
     fontSize: 13,
   },
-  keyMeta: {
+  keyMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  pill: {
+    backgroundColor: '#F7E7F2',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  keyMetaItem: {
     fontFamily: Font.sans,
     fontSize: 13,
-    lineHeight: 22,
+    lineHeight: 20,
     color: Brand.inkMuted,
   },
   keyMetaLabel: {
@@ -447,5 +558,84 @@ const styles = StyleSheet.create({
   keyMetaValue: {
     fontFamily: Font.sansMedium,
     color: Brand.ink,
+  },
+  cliffBlock: {
+    gap: 10,
+  },
+  cliffLine: {
+    fontFamily: Font.sansSemi,
+    fontSize: 16,
+    lineHeight: 26,
+    color: Brand.sky,
+  },
+  fadeLock: {
+    marginTop: 4,
+    borderRadius: 18,
+    minHeight: 108,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(248, 232, 246, 0.9)',
+    overflow: 'hidden',
+  },
+  fadeScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  },
+  lockedCard: {
+    borderWidth: 1,
+    borderColor: Brand.line,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
+    gap: 10,
+    backgroundColor: 'rgba(255,255,255,0.45)',
+  },
+  lockedTitle: {
+    fontFamily: Font.sansSemi,
+    fontSize: 15,
+    color: Brand.ink,
+    lineHeight: 22,
+  },
+  lockedBody: {
+    position: 'relative',
+    gap: 8,
+    overflow: 'hidden',
+    minHeight: 58,
+    justifyContent: 'center',
+  },
+  ghost: {
+    height: 10,
+    width: '100%',
+    borderRadius: 6,
+    backgroundColor: Brand.line,
+  },
+  ghostMid: {
+    width: '88%',
+    opacity: 0.75,
+  },
+  ghostShort: {
+    width: '64%',
+    opacity: 0.55,
+  },
+  lockScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(246, 243, 238, 0.62)',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  lockLabel: {
+    fontFamily: Font.sansSemi,
+    fontSize: 13,
+    color: Brand.sky,
+    letterSpacing: 0.4,
   },
 });
