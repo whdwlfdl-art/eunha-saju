@@ -16,6 +16,7 @@ import {
   TextButton,
   Title,
 } from '@/components/ui';
+import { iconForTitle, ZodiacMark } from '@/components/decor';
 import { PeriodPanel } from '@/components/PeriodPanel';
 import { loadDetailReading, type DetailReading, type Gender } from '@/content';
 import { composePeriodSet, type PeriodFortune } from '@/content/periodFortune';
@@ -157,6 +158,12 @@ export default function ReadingScreen() {
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}>
+            <ZodiacMark
+              sign={
+                reading.highlights.find((item) => item.label === '별자리')?.value ??
+                ''
+              }
+            />
             <Title>{unlocked ? Copy.fortuneUnlockedHeader : Copy.fortuneHeader}</Title>
             <View style={styles.tabs}>
               {(
@@ -197,7 +204,11 @@ export default function ReadingScreen() {
                 ? reading.sections.map((section, index) => (
                     <View key={section.id} style={styles.section}>
                       {index > 0 ? <View style={styles.hairline} /> : null}
-                      <ResultBlock title={section.title} body={section.body} />
+                      <ResultBlock
+                        title={section.title}
+                        body={section.body}
+                        icon={iconForTitle(section.title)}
+                      />
                     </View>
                   ))
                 : null}
@@ -208,6 +219,7 @@ export default function ReadingScreen() {
                         title={section.title}
                         lead={section.lead}
                         cliffhanger={section.cliffhanger}
+                        icon={iconForTitle(section.title)}
                       />
                       {index === 2 ? (
                         <View style={styles.midCta}>
@@ -282,7 +294,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabOn: {
-    borderBottomColor: Brand.amber,
+    borderBottomColor: Brand.rose,
   },
   tabText: {
     fontFamily: Font.sansMedium,

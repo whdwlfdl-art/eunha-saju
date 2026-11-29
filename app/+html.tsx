@@ -21,5 +21,5 @@ export default function Root({ children }: { children: ReactNode }) {
 
 const responsiveBackground = `
 body {
-  background-color: #f6f3ee;
+  background-color: #F6ECFA;
 }`;

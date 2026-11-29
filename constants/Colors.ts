@@ -1,20 +1,26 @@
 /**
- * 은하사주 brand tokens — from eunha-brand-brief.
- * Light base by default; soft ink / sky / amber (not purple).
+ * Theme C — Soft Dreamy Pastel Galaxy.
+ * Navy text on white cards and on the lavender wash stays in a readable range.
  */
 export const Brand = {
-  ink: '#1a2332',
-  inkMuted: '#5c6b7a',
-  paper: '#f6f3ee',
-  paperDeep: '#e8e2d8',
-  sky: '#2f4a6e',
-  skySoft: '#7a93b0',
-  amber: '#c4893a',
-  amberSoft: '#e8c99a',
-  line: '#d4cdc2',
-  ok: '#3d6b5a',
-  white: '#ffffff',
-  danger: '#8b3a3a',
+  ink: '#241B3D',
+  inkMuted: '#4E4568',
+  paper: '#F6ECFA',
+  paperDeep: '#E9DDF6',
+  sky: '#2A2152',
+  skySoft: '#6E628C',
+  amber: '#C56B8A',
+  amberSoft: '#F6D5E4',
+  line: '#E4D4EE',
+  ok: '#3D6B5A',
+  white: '#FFFFFF',
+  danger: '#8E2F4A',
+  card: 'rgba(255,255,255,0.92)',
+  blush: '#FDE8F2',
+  lilac: '#E7E2FF',
+  rose: '#C56B8A',
+  purple: '#6A4BC4',
+  star: '#C4893A',
 } as const;
 
 export default {
@@ -22,9 +28,9 @@ export default {
     text: Brand.ink,
     textMuted: Brand.inkMuted,
     background: Brand.paper,
-    surface: Brand.paperDeep,
+    surface: Brand.white,
     tint: Brand.sky,
-    accent: Brand.amber,
+    accent: Brand.rose,
     line: Brand.line,
     tabIconDefault: Brand.skySoft,
     tabIconSelected: Brand.sky,
@@ -33,10 +39,10 @@ export default {
     text: Brand.paper,
     textMuted: Brand.skySoft,
     background: Brand.ink,
-    surface: '#243044',
+    surface: '#32284A',
     tint: Brand.amberSoft,
-    accent: Brand.amber,
-    line: '#3a4658',
+    accent: Brand.rose,
+    line: '#4A4060',
     tabIconDefault: Brand.skySoft,
     tabIconSelected: Brand.amberSoft,
   },

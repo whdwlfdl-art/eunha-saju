@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -16,7 +16,6 @@ import {
   SecondaryButton,
   TextButton,
 } from '@/components/ui';
-import { Brand } from '@/constants/Colors';
 import { Copy } from '@/constants/Copy';
 import { openPrivacyPolicy } from '@/constants/Legal';
 import { birthRouteParams, loadSavedBirth } from '@/lib/savedBirth';
@@ -54,7 +53,6 @@ export default function HomeScreen() {
   return (
     <Screen style={styles.screen} contentStyle={styles.content}>
       <Animated.View style={[styles.hero, heroStyle]}>
-        <View style={styles.skyBand} />
         <BrandMark />
         <Body>{Copy.tagline}</Body>
       </Animated.View>
@@ -107,14 +105,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 14,
     paddingBottom: 32,
-  },
-  skyBand: {
-    height: 3,
-    width: 40,
-    backgroundColor: Brand.sky,
-    borderRadius: 1,
-    marginBottom: 18,
-    opacity: 0.85,
   },
   actions: {
     gap: 12,
