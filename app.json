@@ -46,7 +46,11 @@
     "extra": {
       "router": {},
       "privacyPolicyUrl": "https://whdwlfdl-art.github.io/eunha-saju/privacy-policy.html",
-      "supportEmail": "whdwlfdl@gmail.com"
-    }
+      "supportEmail": "whdwlfdl@gmail.com",
+      "eas": {
+        "projectId": "e6aa61a5-aa1f-4fb0-8fa3-f8442e1bf6d0"
+      }
+    },
+    "owner": "whdwlfdl"
   }
 }

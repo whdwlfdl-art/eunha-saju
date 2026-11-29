@@ -1,5 +1,6 @@
 import {
   endConnection,
+  fetchProducts,
   finishTransaction,
   getAvailablePurchases,
   initConnection,
@@ -118,6 +119,33 @@ export async function nativeRestoreDetailReport(): Promise<boolean> {
   }
 
   return true;
+}
+
+function readStorePrice(product: {
+  displayPrice?: string | null;
+  localizedPrice?: string | null;
+}): string | null {
+  const record = product;
+  const display = product.displayPrice?.trim();
+  if (display) return display;
+  const legacy = record.localizedPrice?.trim();
+  return legacy || null;
+}
+
+/** Localized store price for the detail report, or null if the catalog isn't ready. */
+export async function nativeFetchDetailPrice(): Promise<string | null> {
+  const ready = await ensureConnection();
+  if (!ready) return null;
+
+  const products = await fetchProducts({
+    skus: [DETAIL_REPORT_PRODUCT_ID],
+    type: 'in-app',
+  });
+  if (!products?.length) return null;
+
+  const product =
+    products.find((item) => item.id === DETAIL_REPORT_PRODUCT_ID) ?? products[0];
+  return readStorePrice(product);
 }
 
 export { isUserCancelledError, endConnection };

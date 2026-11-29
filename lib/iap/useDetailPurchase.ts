@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Copy } from '@/constants/Copy';
+import { DETAIL_REPORT_PRICE_FALLBACK } from '@/constants/Iap';
 import { iapModeLabel } from '@/lib/iap/mode';
 import {
+  loadDetailPriceLabel,
   loadDetailUnlockState,
   purchaseDetailReport,
   restoreDetailReport,
@@ -19,6 +21,7 @@ export function useDetailPurchase() {
   const [unlocked, setUnlocked] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [busy, setBusy] = useState<Busy>('idle');
+  const [priceLabel, setPriceLabel] = useState<string>(DETAIL_REPORT_PRICE_FALLBACK);
   const mode = iapModeLabel();
 
   useEffect(() => {
@@ -28,6 +31,9 @@ export function useDetailPurchase() {
         setUnlocked(value);
         setHydrated(true);
       }
+    });
+    loadDetailPriceLabel().then((label) => {
+      if (!cancelled && label.trim()) setPriceLabel(label.trim());
     });
     return () => {
       cancelled = true;
@@ -91,6 +97,7 @@ export function useDetailPurchase() {
     hydrated,
     busy,
     mode,
+    priceLabel,
     purchasing: busy === 'purchasing',
     restoring: busy === 'restoring',
     purchase,

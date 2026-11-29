@@ -44,11 +44,20 @@ export type DailyFortune = {
 };
 
 export type DetailSectionId =
+  | 'chemistry'
+  | 'elements'
+  | 'obsession'
+  | 'temperament'
+  | 'pushPull'
+  | 'spirits'
+  | 'timing'
+  | 'reunion'
+  | 'marriage'
+  | 'caution'
+  | 'situations'
   | 'personality'
-  | 'overview'
   | 'wealth'
-  | 'love'
-  | 'yearFlow';
+  | 'overview';
 
 export type DetailSection = {
   id: DetailSectionId;
@@ -56,9 +65,29 @@ export type DetailSection = {
   body: string;
 };
 
+/** Free result: sign + day master, one hook, two short open chapters. */
+export type ReportTeaser = {
+  chip: string;
+  hook: string;
+  sections: { title: string; body: string }[];
+};
+
+export type LockedPreview = {
+  id: DetailSectionId;
+  title: string;
+};
+
+export type DetailHighlight = {
+  label: string;
+  value: string;
+};
+
 export type DetailReading = {
   summary: string;
+  teaser: ReportTeaser;
+  lockedPreviews: LockedPreview[];
   sections: DetailSection[];
+  highlights: DetailHighlight[];
   keys: SajuKeys;
   source: 'template' | 'ai-draft';
 };

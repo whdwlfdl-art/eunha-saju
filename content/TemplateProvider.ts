@@ -1,14 +1,9 @@
 import { deriveSajuKeys, pickIndex } from '@/content/keys';
+import { composeDetailReading } from '@/content/romance/compose';
 import {
   DAILY_BODIES,
   DAILY_HEADLINES,
   DAILY_TIPS,
-  DETAIL_LOVE,
-  DETAIL_OVERVIEW,
-  DETAIL_PERSONALITY,
-  DETAIL_SUMMARIES,
-  DETAIL_WEALTH,
-  DETAIL_YEAR_FLOW,
   ELEMENT_FLAVORS,
   type ElementLabel,
 } from '@/content/templates';
@@ -55,46 +50,8 @@ export class TemplateProvider implements ContentProvider {
 
   async getDetailReading(request: ContentRequest): Promise<DetailReading> {
     const asOf = request.asOf ?? new Date();
-    const keys = deriveSajuKeys(request.birth, asOf);
-    const k = keys.profileKey;
-    const salt = `${k}:${keys.element}:${keys.zodiac}`;
-
-    const yearFlavor = elementFlavor(keys.element, `${salt}:yf`);
-    const yearBody =
-      DETAIL_YEAR_FLOW[pickIndex(`${salt}:yf`, DETAIL_YEAR_FLOW.length)];
-
     return {
-      summary: DETAIL_SUMMARIES[pickIndex(`${salt}:sum`, DETAIL_SUMMARIES.length)],
-      sections: [
-        {
-          id: 'personality',
-          title: '성격',
-          body: DETAIL_PERSONALITY[
-            pickIndex(`${salt}:per`, DETAIL_PERSONALITY.length)
-          ],
-        },
-        {
-          id: 'overview',
-          title: '총운',
-          body: DETAIL_OVERVIEW[pickIndex(`${salt}:ov`, DETAIL_OVERVIEW.length)],
-        },
-        {
-          id: 'wealth',
-          title: '재물',
-          body: DETAIL_WEALTH[pickIndex(`${salt}:we`, DETAIL_WEALTH.length)],
-        },
-        {
-          id: 'love',
-          title: '연애·관계',
-          body: DETAIL_LOVE[pickIndex(`${salt}:lo`, DETAIL_LOVE.length)],
-        },
-        {
-          id: 'yearFlow',
-          title: '올해 흐름',
-          body: `${yearBody} ${yearFlavor}`,
-        },
-      ],
-      keys,
+      ...composeDetailReading(request.birth, asOf),
       source: 'template',
     };
   }

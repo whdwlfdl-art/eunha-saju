@@ -129,10 +129,46 @@ export function ResultBlock({
   title?: string;
   body: string;
 }) {
+  const blocks = body
+    .split(/\n\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
   return (
     <View style={styles.resultBlock}>
       {title ? <Text style={styles.resultTitle}>{title}</Text> : null}
-      <Text style={styles.resultBody}>{body}</Text>
+      {blocks.map((block, index) => {
+        const heading = /^##\s+(.+)$/.exec(block);
+        if (heading) {
+          return (
+            <Text key={`${heading[1]}-${index}`} style={styles.resultSubhead}>
+              {heading[1]}
+            </Text>
+          );
+        }
+        return (
+          <Text key={index} style={styles.resultBody}>
+            {block}
+          </Text>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Redacted chapter card — title visible, body visibly locked. */
+export function LockedCard({ title }: { title: string }) {
+  return (
+    <View style={styles.lockedCard} accessibilityLabel={`${title}, 잠김`}>
+      <Text style={styles.lockedTitle}>{title}</Text>
+      <View style={styles.lockedBody}>
+        <View style={styles.ghost} />
+        <View style={[styles.ghost, styles.ghostMid]} />
+        <View style={[styles.ghost, styles.ghostShort]} />
+        <View style={styles.lockScrim}>
+          <Text style={styles.lockLabel}>{Copy.fortuneLockBadge}</Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -210,7 +246,7 @@ export function TextButton({
   );
 }
 
-/** ₩6,900 price hierarchy — amount first, quiet caption under. */
+/** Price hierarchy — store amount first, quiet caption under. */
 export function PriceHighlight({
   amount,
   caption,
@@ -343,6 +379,13 @@ const styles = StyleSheet.create({
     color: Brand.sky,
     lineHeight: 24,
   },
+  resultSubhead: {
+    fontFamily: Font.sansSemi,
+    fontSize: 15,
+    color: Brand.ink,
+    lineHeight: 22,
+    marginTop: 6,
+  },
   resultBody: {
     fontFamily: Font.sans,
     fontSize: 16,
@@ -447,5 +490,58 @@ const styles = StyleSheet.create({
   keyMetaValue: {
     fontFamily: Font.sansMedium,
     color: Brand.ink,
+  },
+  lockedCard: {
+    borderWidth: 1,
+    borderColor: Brand.line,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
+    gap: 10,
+    backgroundColor: 'rgba(255,255,255,0.45)',
+  },
+  lockedTitle: {
+    fontFamily: Font.sansSemi,
+    fontSize: 15,
+    color: Brand.ink,
+    lineHeight: 22,
+  },
+  lockedBody: {
+    position: 'relative',
+    gap: 8,
+    overflow: 'hidden',
+    minHeight: 58,
+    justifyContent: 'center',
+  },
+  ghost: {
+    height: 10,
+    width: '100%',
+    borderRadius: 6,
+    backgroundColor: Brand.line,
+  },
+  ghostMid: {
+    width: '88%',
+    opacity: 0.75,
+  },
+  ghostShort: {
+    width: '64%',
+    opacity: 0.55,
+  },
+  lockScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(246, 243, 238, 0.62)',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  lockLabel: {
+    fontFamily: Font.sansSemi,
+    fontSize: 12,
+    color: Brand.sky,
+    letterSpacing: 0.6,
   },
 });
