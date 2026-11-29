@@ -10,7 +10,7 @@ export {
   grantDetailReportEntitlement,
   isDetailReportUnlocked,
 } from './entitlement';
-export { iapModeLabel, shouldUseMockIap } from './mode';
+export { iapModeLabel, shouldUseMockIap, showDevMockChrome } from './mode';
 export {
   loadDetailPriceLabel,
   loadDetailUnlockState,

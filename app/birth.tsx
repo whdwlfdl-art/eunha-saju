@@ -22,6 +22,7 @@ export default function BirthScreen() {
   const [time, setTime] = useState('');
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [gender, setGender] = useState<Gender>('female');
+  const [name, setName] = useState('');
   const [touched, setTouched] = useState(false);
 
   const forDetail = intent === 'detail';
@@ -45,6 +46,7 @@ export default function BirthScreen() {
       time: timeUnknown ? '' : time,
       timeUnknown: timeUnknown ? '1' : '0',
       gender,
+      name: name.trim(),
       intent: forDetail ? 'detail' : 'fortune',
     };
 
@@ -94,6 +96,18 @@ export default function BirthScreen() {
             <View style={[styles.checkbox, timeUnknown && styles.checkboxOn]} />
             <Body>{Copy.birthTimeUnknown}</Body>
           </Pressable>
+        </View>
+
+        <View style={styles.block}>
+          <Text style={styles.label}>{Copy.birthNameLabel}</Text>
+          <Field
+            placeholder={Copy.birthNamePlaceholder}
+            value={name}
+            onChangeText={setName}
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+          <Muted>{Copy.birthNameHint}</Muted>
         </View>
 
         <View style={styles.block}>

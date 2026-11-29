@@ -44,11 +44,22 @@ import {
 } from '@/content/templates';
 import type { DetailReading, DetailSection, DetailSectionId } from '@/content/types';
 import {
+  analyzeName,
+  ELEMENT_CHO,
+  ELEMENT_WORD,
+  elementChain,
+  FED_BY,
+  PRESSED_BY,
+  SAMPLE_GIVEN_NAMES,
+  type NameReading,
+} from '@/content/nameOhang';
+import {
   buildReadingProfile,
   ELEMENT_KR,
   hapBranch,
   monthNameForBranch,
   samhaePartners,
+  type ElementCode,
   type ReadingProfile,
 } from '@/content/profile';
 import type { BirthInput } from '@/content/types';
@@ -71,6 +82,94 @@ function blocks(parts: Array<string | null | undefined>): string {
 
 function h2(title: string): string {
   return `## ${title}`;
+}
+
+function firstSentences(paragraph: string, count: number): string {
+  const sentences = paragraph
+    .replace(/\s+/g, ' ')
+    .split(/(?<=다\.|요\.|까\.|죠\.|음\.)\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+  if (sentences.length === 0) return paragraph.trim();
+  return sentences.slice(0, count).join(' ');
+}
+
+/** First prose paragraph, trimmed to two sentences. Headings are not the lead. */
+function leadFromBody(body: string): string {
+  const blocks = body
+    .split(/\n\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const prose = blocks.find((part) => !part.startsWith('## ')) ?? body;
+  return firstSentences(prose, 2);
+}
+
+function cliffhanger(id: DetailSectionId, profile: ReadingProfile): string {
+  const sign = profile.sun.name;
+  const weak = ELEMENT_KR[profile.weakElement];
+  const lines: Record<DetailSectionId, readonly string[]> = {
+    chemistry: [
+      `그런데 ${sign}이 이 일간 위에 겹치면, 같은 사랑이 전혀 다른 속도가 돼요…`,
+      '그런데 달자리까지 얹히면, 밖에서 보이던 매력이 속에서 뒤집혀요…',
+    ],
+    elements: [
+      `그런데 얇은 ${weak} 기운이 연애에서 빈자리를 만드는 장면은 따로 있어요…`,
+      '그런데 별자리 원소와 만나면 이 균형이 사랑을 이렇게 바꿔요…',
+    ],
+    names: [
+      '그런데 피해야 할 초성과, 실제로 잘 붙는 이름들은 여기서 갈려요…',
+      '그런데 그 소리로 시작하는 이름 예시는 아직 잠겨 있어요…',
+    ],
+    obsession: [
+      '그런데 당신을 집착하게 만드는 상대는, 이 설명보다 훨씬 구체적인 얼굴이에요…',
+      '그런데 그 사람이 어떤 별자리일 때 더 위험한지는 다음이에요…',
+    ],
+    temperament: [
+      '그런데 바람과 질투가 실제로 터지는 순간은 이 다음이에요…',
+      '그런데 도화가 이 기질 위에 앉으면 티가 전혀 달라져요…',
+    ],
+    pushPull: [
+      '그런데 연락이 살아나는 시간대는 사람마다 완전히 갈려요…',
+      '그런데 밀당이 전략이 되는 밤과, 마음이 먼저 새는 밤은 달라요…',
+    ],
+    spirits: [
+      '그런데 도화와 홍염이 당신 기둥 어디에 있는지가 인기의 결을 바꿔요…',
+      '그런데 살이 없는 것과, 조용히 스미는 매력은 같은 말이 아니에요…',
+    ],
+    timing: [
+      '그런데 올해 이 달에는 상황이 완전히 달라져요…',
+      '그런데 인연이 붙는 달과, 고백을 미뤄야 하는 달은 따로 있어요…',
+    ],
+    reunion: [
+      '그런데 올해의 재회는 그리움과 다른 얼굴로 찾아올 수 있어요…',
+      '그런데 돌아왔을 때 붙잡아야 할지, 놓아야 할지는 이 다음이에요…',
+    ],
+    marriage: [
+      '그런데 일지가 그리는 배우자 얼굴은 여기서부터예요…',
+      '그런데 같이 살 때 이 사주가 요구하는 온기는 따로 있어요…',
+    ],
+    caution: [
+      '그런데 이 사주가 연애에서 가장 크게 다치는 지점은 따로 있어요…',
+      `그런데 ${sign}의 버릇이 그 상처를 더 키우는 방식이 있어요…`,
+    ],
+    situations: [
+      '그런데 솔로인지, 연애 중인지, 이미 같이 사는지에 따라 처방이 정반대로 갈려요…',
+      '그런데 같은 사주라도 지금 관계에 따라 이번 달의 할 일이 달라요…',
+    ],
+    personality: [
+      '그런데 띠와 별자리가 이 성격에 얹히는 말은 한 줄이 더 있어요…',
+      '그런데 연애에서 이 성격이 무기가 되는 순간과 독이 되는 순간은 달라요…',
+    ],
+    wealth: [
+      '그런데 연애 때문에 새는 돈의 구멍은 이 다음이에요…',
+      '그런데 기분이 지갑을 여는 패턴은 오행마다 달라요…',
+    ],
+    overview: [
+      '그런데 올해 지지와 일지가 만나면 속도가 이렇게 바뀌어요…',
+      '그런데 한 해의 점수는 성과보다 관계의 리듬으로 갈려요…',
+    ],
+  };
+  return alt(salt(profile, `cliff:${id}`), lines[id]);
 }
 
 function spiritWhere(hits: ReadingProfile['peachHits']): string {
@@ -265,6 +364,76 @@ function wealth(profile: ReadingProfile): string {
   ]);
 }
 
+function eul(word: string): string {
+  const code = word.charCodeAt(word.length - 1);
+  if (code < 0xac00 || code > 0xd7a3) return `${word}를`;
+  return (code - 0xac00) % 28 === 0 ? `${word}를` : `${word}을`;
+}
+
+function iro(word: string): string {
+  const code = word.charCodeAt(word.length - 1);
+  if (code < 0xac00 || code > 0xd7a3) return `${word}로`;
+  const jong = (code - 0xac00) % 28;
+  return jong === 0 || jong === 8 ? `${word}로` : `${word}으로`;
+}
+
+function nameCompat(profile: ReadingProfile, name: NameReading | null): string {
+  const weak = profile.weakElement;
+  const feed = FED_BY[weak];
+  const thick = profile.dominantElement;
+  const pressure = PRESSED_BY[profile.stemElement];
+  const samples = (element: ElementCode) =>
+    SAMPLE_GIVEN_NAMES[element]
+      .slice(0, 3)
+      .map((given) => `‘${given}’`)
+      .join(', ');
+  const own = name
+    ? blocks([
+        h2('내 이름의 소리'),
+        name.syllables
+          .map(
+            (item) =>
+              `‘${item.char}’ 초성 ${item.cho}, ${ELEMENT_WORD[item.element]}`,
+          )
+          .join('. ') + '이에요.',
+        name.syllables.length >= 3
+          ? `세 글자면 첫 글자 ‘${name.syllables[0].char}’를 성으로 보고, 뒤 ‘${name.syllables
+              .slice(1)
+              .map((item) => item.char)
+              .join('')}’의 흐름을 더 봐요. ${elementChain(name.elements.slice(1))} 쪽으로 이름이 앉아 있어요.`
+          : `이름 전체의 소리는 ${elementChain(name.elements)}로 이어져요.`,
+        name.elements.includes(weak)
+          ? `이름 안에 사주가 얇게 둔 ${ELEMENT_WORD[weak]} 소리가 이미 있어요. 그 글자를 숨기지 않는 호칭이 잘 맞아요.`
+          : `이름에는 ${ELEMENT_WORD[weak]} 소리가 거의 없어요. 그래서 상대 이름에서 그 소리를 들으면 더 크게 기울어요.`,
+      ])
+    : '이름을 비워 두면 본인 발음오행은 빼요. 상대 초성 궁합은 사주의 빈 오행만으로도 읽을 수 있어요.';
+
+  const signLine =
+    profile.astroElement === '불'
+      ? `${profile.sun.name}의 불은 첫소리가 짧고 또렷한 이름과 더 빨리 붙어요.`
+      : profile.astroElement === '흙'
+        ? `${profile.sun.name}의 흙은 ㅇ·ㅎ처럼 둥글게 앉는 소리에서 마음이 놓여요.`
+        : profile.astroElement === '바람'
+          ? `${profile.sun.name}의 바람은 초성이 단조롭지 않은 이름, 말이 가벼운 쪽과 대화가 맞아요.`
+          : `${profile.sun.name}의 물은 ㅁ·ㅂ·ㅍ처럼 입술을 여닫는 소리에 정이 오래 남아요.`;
+
+  const opener = name
+    ? `${name.raw}의 초성은 ${name.syllables.map((item) => item.cho).join('·')}, 오행은 ${elementChain(name.elements)}이에요. 사주에서 얇은 ${eul(ELEMENT_WORD[weak])} 채워 주는 상대의 초성은 ${ELEMENT_CHO[weak]}이에요.`
+    : `이름을 적지 않아도, 사주가 비는 오행으로 상대의 초성은 골라져요. 얇은 ${eul(ELEMENT_WORD[weak])} 채워 주는 소리는 ${ELEMENT_CHO[weak]}이에요.`;
+
+  return blocks([
+    opener,
+    h2('같이 채우는 소리'),
+    `${eul(ELEMENT_WORD[weak])} 키워 주는 쪽은 ${ELEMENT_WORD[feed]}예요. 그 초성 ${ELEMENT_CHO[feed]}도 빈자리를 옆에서 받쳐 줘요. 이미 두꺼운 ${ELEMENT_WORD[thick]}(${ELEMENT_CHO[thick]})만 반복되면 같은 고집이 두 번 만나요.`,
+    h2('조심할 초성'),
+    `일간을 누르는 소리는 ${ELEMENT_WORD[pressure]}, 초성 ${ELEMENT_CHO[pressure]}이에요. 편해 보여도 자존심이 먼저 상하기 쉬워요. ${ELEMENT_WORD[thick]} 초성 ${ELEMENT_CHO[thick]}은 매력은 있어도, 이미 충분한 기운을 더 붓는 이름이에요.`,
+    h2('이런 이름이 가까워요'),
+    `${iro(ELEMENT_WORD[weak])} 여는 이름 ${samples(weak)} 쪽이 빈자리를 건드려요. ${iro(ELEMENT_WORD[feed])} 여는 ${samples(feed)} 쪽은 그 빈자리를 키워 주는 결이에요.`,
+    signLine,
+    own,
+  ]);
+}
+
 function overview(profile: ReadingProfile): string {
   const base = DETAIL_OVERVIEW[pickIndex(salt(profile, 'ov'), DETAIL_OVERVIEW.length)];
   return blocks([
@@ -276,10 +445,11 @@ function overview(profile: ReadingProfile): string {
 const SECTION_BUILDERS: {
   id: DetailSectionId;
   title: string;
-  body: (profile: ReadingProfile) => string;
+  body: (profile: ReadingProfile, name: NameReading | null) => string;
 }[] = [
   { id: 'chemistry', title: '사주 × 별자리 연애 케미', body: chemistry },
   { id: 'elements', title: '오행과 별자리 원소', body: elements },
+  { id: 'names', title: '나와 궁합이 좋은 이름', body: nameCompat },
   { id: 'obsession', title: '당신을 집착하게 만드는 상대', body: obsession },
   { id: 'temperament', title: '바람기·질투의 민낯', body: temperament },
   { id: 'pushPull', title: '썸에서 밀고 당기는 타이밍', body: pushPull },
@@ -299,12 +469,18 @@ export function composeDetailReading(birth: BirthInput, asOf: Date = new Date())
   'source'
 > {
   const profile = buildReadingProfile(birth, asOf);
+  const name = analyzeName(birth.name);
   const teaser = composeTeaser(profile);
-  const sections: DetailSection[] = SECTION_BUILDERS.map((section) => ({
-    id: section.id,
-    title: section.title,
-    body: section.body(profile),
-  }));
+  const sections: DetailSection[] = SECTION_BUILDERS.map((section) => {
+    const body = section.body(profile, name);
+    return {
+      id: section.id,
+      title: section.title,
+      lead: leadFromBody(body),
+      cliffhanger: cliffhanger(section.id, profile),
+      body,
+    };
+  });
 
   return {
     summary: teaser.hook,
@@ -323,6 +499,12 @@ export function composeDetailReading(birth: BirthInput, asOf: Date = new Date())
       { label: '도화', value: profile.peachHits.length ? '있음' : '없음' },
       { label: '홍염', value: profile.hongyeomHits.length ? '있음' : '없음' },
       { label: '달', value: profile.moon?.name ?? '모름' },
+      ...(name
+        ? [
+            { label: '이름', value: name.raw },
+            { label: '이름오행', value: elementChain(name.elements) },
+          ]
+        : []),
     ],
     keys: profile,
   };

@@ -29,3 +29,12 @@ export function shouldUseMockIap(): boolean {
 export function iapModeLabel(): 'mock' | 'store' {
   return shouldUseMockIap() ? 'mock' : 'store';
 }
+
+/**
+ * Dev-only chrome: mock-payment note and the ad placeholder.
+ * Production bundles (`__DEV__ === false`) never show them, including a
+ * release web export that still cannot reach the store.
+ */
+export function showDevMockChrome(): boolean {
+  return __DEV__ && shouldUseMockIap();
+}

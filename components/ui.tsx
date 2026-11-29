@@ -156,6 +156,35 @@ export function ResultBlock({
   );
 }
 
+/** Chapter opening, then a cliffhanger and a faded lock. */
+export function SectionCliff({
+  title,
+  lead,
+  cliffhanger,
+}: {
+  title: string;
+  lead: string;
+  cliffhanger: string;
+}) {
+  return (
+    <View style={styles.cliffBlock}>
+      <Text style={styles.resultTitle}>{title}</Text>
+      <Text style={styles.resultBody}>{lead}</Text>
+      <Text style={styles.cliffLine}>{cliffhanger}</Text>
+      <View style={styles.fadeLock} accessibilityLabel={`${title} 나머지 잠김`}>
+        <View style={styles.ghost} />
+        <View style={[styles.ghost, styles.ghostMid]} />
+        <View style={[styles.ghost, styles.ghostShort]} />
+        <LinearGradient
+          colors={['rgba(246,243,238,0.05)', 'rgba(246,243,238,0.94)']}
+          style={styles.fadeScrim}
+        />
+        <Text style={styles.lockLabel}>{Copy.fortuneLockBadge}</Text>
+      </View>
+    </View>
+  );
+}
+
 /** Redacted chapter card — title visible, body visibly locked. */
 export function LockedCard({ title }: { title: string }) {
   return (
@@ -495,6 +524,30 @@ const styles = StyleSheet.create({
   keyMetaValue: {
     fontFamily: Font.sansMedium,
     color: Brand.ink,
+  },
+  cliffBlock: {
+    gap: 10,
+  },
+  cliffLine: {
+    fontFamily: Font.sansSemi,
+    fontSize: 16,
+    lineHeight: 26,
+    color: Brand.sky,
+  },
+  fadeLock: {
+    position: 'relative',
+    overflow: 'hidden',
+    minHeight: 74,
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
+  fadeScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
   },
   lockedCard: {
     borderWidth: 1,

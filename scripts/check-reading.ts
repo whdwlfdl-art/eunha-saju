@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { moonEclipticLongitude, sunSignFromMonthDay } from '@/content/astro';
+import { analyzeName, ELEMENT_CHO } from '@/content/nameOhang';
 import { buildReadingProfile } from '@/content/profile';
 import {
   composeDetailReading,
@@ -93,6 +94,56 @@ for (let n = 0; n < 400; n += 1) {
   }
 }
 assert.ok(gapStem, 'expected a 갑인 day in the sample');
+
+const seoYeon = analyzeName('김서연');
+assert.ok(seoYeon);
+assert.deepEqual(
+  seoYeon.syllables.map((item) => item.cho),
+  ['ㄱ', 'ㅅ', 'ㅇ'],
+);
+assert.deepEqual(seoYeon.elements, ['목', '금', '토']);
+assert.equal(analyzeName(''), null);
+assert.equal(analyzeName('Alex'), null);
+
+const named = composeDetailReading(
+  {
+    date: '1993-05-14',
+    time: '14:30',
+    timeUnknown: false,
+    gender: 'female',
+    name: '김서연',
+  },
+  asOf,
+);
+const unnamed = composeDetailReading(
+  {
+    date: '1993-05-14',
+    time: '14:30',
+    timeUnknown: false,
+    gender: 'female',
+  },
+  asOf,
+);
+assert.ok(named.sections.every((section) => section.lead && section.cliffhanger.endsWith('…')));
+assert.ok(named.sections.every((section) => section.body.length > section.lead.length));
+const timing = named.sections.find((section) => section.id === 'timing');
+assert.ok(timing);
+assert.equal(/\d+월/.test(timing.lead), false);
+assert.ok(timing.cliffhanger.includes('달'));
+const names = named.sections.find((section) => section.id === 'names');
+const namesBare = unnamed.sections.find((section) => section.id === 'names');
+assert.ok(names && namesBare);
+assert.ok(names.lead.includes('김서연'));
+assert.ok(names.lead.includes(ELEMENT_CHO[buildReadingProfile({
+  date: '1993-05-14',
+  time: '14:30',
+  timeUnknown: false,
+  gender: 'female',
+}, asOf).weakElement]));
+assert.equal(names.lead.includes('가온') || names.lead.includes('서윤'), false);
+assert.ok(names.body.includes('조심할 초성'));
+assert.notEqual(names.body, namesBare.body);
+assert.equal(namesBare.lead.includes('김서연'), false);
 
 console.log(
   JSON.stringify(

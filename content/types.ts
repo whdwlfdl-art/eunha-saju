@@ -11,6 +11,8 @@ export type BirthInput = {
   time: string;
   timeUnknown: boolean;
   gender: Gender;
+  /** Optional Korean name. Readings still work when this is empty. */
+  name?: string;
 };
 
 /** Deterministic 사주-inspired keys (MVP approximation — see README). */
@@ -55,6 +57,7 @@ export type DetailSectionId =
   | 'marriage'
   | 'caution'
   | 'situations'
+  | 'names'
   | 'personality'
   | 'wealth'
   | 'overview';
@@ -62,6 +65,11 @@ export type DetailSectionId =
 export type DetailSection = {
   id: DetailSectionId;
   title: string;
+  /** Opening shown before purchase. */
+  lead: string;
+  /** Cut line shown above the locked fade. */
+  cliffhanger: string;
+  /** Full chapter after unlock. */
   body: string;
 };
 
